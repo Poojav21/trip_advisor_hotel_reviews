@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Attribute Tiers Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: radial-gradient(circle at 10% 10%, rgba(255,255,255,0.04), transparent 20%),
+                        linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+            color: #f7fafc;
+            min-height: 100vh;
+            padding: 28px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+            padding: 26px;
+            border-radius: 14px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 30px rgba(2,6,23,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        
+        .controls h2 {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .search-container input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        .search-container input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .search-container button {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .search-container button:hover {
+            background: #5568d3;
+        }
+        
+        .hotel-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
+            margin-top: 20px;
+        }
+        
+        .hotel-item {
+            padding: 14px 12px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+            border-left: 4px solid transparent;
+            color: #dbeafe;
+            font-weight: 600;
+        }
+        
+        .hotel-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(2,6,23,0.6);
+            border-left-color: #7c3aed;
+            background: linear-gradient(90deg, rgba(124,58,237,0.06), rgba(99,102,241,0.03));
+        }
+        
+        .hotel-item.active {
+            background: linear-gradient(90deg, rgba(124,58,237,0.16), rgba(59,130,246,0.12));
+            color: white;
+            border-left-color: #a78bfa;
+            box-shadow: 0 12px 30px rgba(20,20,60,0.6);
+        }
+        
+        .results {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        
+        .hotel-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            padding: 26px;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(2,6,23,0.6);
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        
+        .hotel-card h2 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1.8em;
+        }
+        
+        .hotel-meta {
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+        
+        .attributes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .attribute-card {
+            border-radius: 10px;
+            padding: 18px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+            border: 1px solid rgba(255,255,255,0.03);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .attribute-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .attribute-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+            text-transform: capitalize;
+        }
+        
+        .tier-badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 18px;
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-bottom: 12px;
+            letter-spacing: 0.2px;
+        }
+        
+        .tier-elite { background: linear-gradient(90deg,#ffd54f,#ffc107); color:#2b2b2b }
+        .tier-superior { background: linear-gradient(90deg,#9ad3ff,#60a5fa); color:#042a4a }
+        .tier-premium { background: linear-gradient(90deg,#fbbf24,#fb923c); color:#2b1f00 }
+        .tier-fail { background: linear-gradient(90deg,#ff7b7b,#ff4d4d); color:#2b0000 }
+        .tier-unknown { background: linear-gradient(90deg,#cbd5e1,#e2e8f0); color:#0f172a }
+        
+        .evidence-title {
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #666;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .evidence-list {
+            list-style: none;
+        }
+        
+        .evidence-item {
+            padding: 10px 12px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+            border-left: 4px solid rgba(99,102,241,0.9);
+            margin-bottom: 10px;
+            border-radius: 6px;
+            font-size: 0.95em;
+            line-height: 1.45;
+            color: #e6eef8;
+        }
+        
+        .label-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .label-positive { background: rgba(34,197,94,0.12); color: #a7f3d0; border: 1px solid rgba(34,197,94,0.18) }
+        .label-negative { background: rgba(239,68,68,0.12); color: #fecaca; border: 1px solid rgba(239,68,68,0.18) }
+        .label-neutral { background: rgba(148,163,184,0.08); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.12) }
+        .label-excellent { background: rgba(34,197,94,0.12); color: #a7f3d0; border: 1px solid rgba(34,197,94,0.18) }
+        .label-poor { background: rgba(239,68,68,0.12); color: #fecaca; border: 1px solid rgba(239,68,68,0.18) }
+        .label-unknown { background: rgba(148,163,184,0.08); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.12) }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 1.2em;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .attributes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏨 Hotel Attribute Tiers</h1>
+            <p>Extracted from TripAdvisor reviews using weak supervision</p>
+        </header>
+        
+        <div class="controls">
+            <h2>Search Hotels</h2>
+            <div class="search-container">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Search hotel ID (e.g., hotel_0, hotel_42)..."
+                    autocomplete="off"
+                >
+                <button onclick="searchHotel()">Search</button>
+            </div>
+            <div class="hotel-list" id="hotelList"></div>
+        </div>
+        
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        let allHotels = [];
+        
+        // Load hotels on page load
+        window.addEventListener('load', loadHotels);
+        
+        async function loadHotels() {
+            try {
+                const response = await fetch('/api/hotels');
+                const data = await response.json();
+                allHotels = data.hotels;
+                renderHotelList(allHotels.slice(0, 20)); // Show first 20
+            } catch (error) {
+                console.error('Error loading hotels:', error);
+                document.getElementById('hotelList').innerHTML = '<div class="error">Failed to load hotels</div>';
+            }
+        }
+        
+        function renderHotelList(hotels) {
+            const container = document.getElementById('hotelList');
+            container.innerHTML = hotels.map(hotel => 
+                `<div class="hotel-item" onclick="fetchHotel('${hotel}')">${hotel}</div>`
+            ).join('');
+        }
+        
+        function searchHotel() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if (!query) {
+                renderHotelList(allHotels.slice(0, 20));
+                return;
+            }
+            const filtered = allHotels.filter(h => h.toLowerCase().includes(query));
+            renderHotelList(filtered.slice(0, 20));
+        }
+        
+        async function fetchHotel(hotelId) {
+            document.getElementById('results').innerHTML = '<div class="loading">Loading...</div>';
+            
+            try {
+                const response = await fetch(`/api/hotels/${hotelId}/attributes`);
+                if (!response.ok) throw new Error('Hotel not found');
+                
+                const data = await response.json();
+                renderHotelDetails(data);
+                
+                // Highlight selected hotel
+                document.querySelectorAll('.hotel-item').forEach(el => {
+                    el.classList.remove('active');
+                    if (el.textContent === hotelId) el.classList.add('active');
+                });
+            } catch (error) {
+                document.getElementById('results').innerHTML = 
+                    `<div class="error">Error loading hotel: ${error.message}</div>`;
+            }
+        }
+        
+        function renderHotelDetails(data) {
+            const { hotel_id, tiers, evidence } = data;
+            
+            let html = `
+                <div class="hotel-card">
+                    <h2>${hotel_id}</h2>
+                    <div class="hotel-meta">
+                        <p>Analyzed from review text using weak supervision</p>
+                    </div>
+                    <div class="attributes-grid">
+            `;
+            
+            const attributes = Object.keys(tiers);
+            for (const attr of attributes) {
+                const tier = tiers[attr];
+                const tierClass = `tier-${tier.toLowerCase()}`;
+                const sentences = evidence[attr] || [];
+                
+                html += `
+                    <div class="attribute-card">
+                        <div class="attribute-name">${attr.replace(/_/g, ' ')}</div>
+                        <div class="tier-badge ${tierClass}">${tier}</div>
+                        <div class="evidence-title">Evidence</div>
+                        <ul class="evidence-list">
+                `;
+                
+                if (sentences.length === 0) {
+                    html += '<li class="evidence-item">No evidence available</li>';
+                } else {
+                    for (const ev of sentences) {
+                        const labelClass = `label-${ev.label.toLowerCase()}`;
+                        html += `
+                            <li class="evidence-item">
+                                "${ev.sentence.substring(0, 100)}..."
+                                <span class="label-badge ${labelClass}">${ev.label}</span>
+                            </li>
+                        `;
+                    }
+                }
+                
+                html += `
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('results').innerHTML = html;
+        }
+        
+        // Allow Enter key in search
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchHotel();
+            });
+        });
+    </script>
+</body>
+</html>

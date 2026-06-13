@@ -1,0 +1,50 @@
+{
+  "hotel_examples": [],
+  "attribute_schema": {
+    "wifi_quality": {
+      "type": "sentiment",
+      "labels": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "description": "Review comments about Wi-Fi speed, connectivity, and reliability."
+    },
+    "cleanliness": {
+      "type": "sentiment",
+      "labels": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "description": "Comments about room, bathroom, and common-area cleanliness."
+    },
+    "location_access": {
+      "type": "factual",
+      "labels": [
+        "poor",
+        "unknown",
+        "excellent"
+      ],
+      "description": "Mentions of proximity to transit, landmarks, and ease of access."
+    },
+    "safety_security": {
+      "type": "mixed",
+      "labels": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "description": "Safety or security signals such as secure doors, safe neighborhood, or concerns."
+    },
+    "staff_service": {
+      "type": "sentiment",
+      "labels": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "description": "Comments about staff responsiveness, friendliness, and service quality."
+    }
+  }
+}
